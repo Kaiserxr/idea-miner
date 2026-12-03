@@ -7,6 +7,9 @@
 No other installs are needed.
 
 ## 2. Start mining
+**Easiest:** double-click `start_miner.bat` in the folder. A window opens and shows each idea as it's checked.
+
+Or from a terminal:
 Put `idea_miner.py` in a folder, open a terminal in that folder, and run:
 
 - Windows: `python idea_miner.py`
@@ -16,6 +19,8 @@ Leave the window open (you can minimize it) and keep using your computer as usua
 It checks one idea about every 30 seconds and mostly just waits, so it barely uses any CPU.
 
 ## 3. See the results
+(If you ran an older version, delete the `idea_miner_data` folder first so old results don't mix in.)
+
 Open `idea_miner_data/report.html` in your browser. Refresh it whenever you like.
 - **POSSIBLY NEW** (green): no close match found. These are the interesting ones.
 - **SIMILAR EXISTS** (orange): something covers most of the idea.
@@ -36,7 +41,10 @@ Press **Ctrl+C** to stop. Run it again later and it continues, skipping ideas it
 
 ## Smarter ideas with Ollama (free AI that runs on your computer)
 Without Ollama, ideas come from mixing building blocks (who it's for + problem + method), about 12,600 combinations.
-With Ollama, a free AI on your own computer invents more natural ideas and picks better search keywords.
+With Ollama, a free AI on your own computer does two jobs:
+- **Inventor:** makes sensible ideas, rates them, and throws away weak ones.
+- **Judge:** reads the actual search results and decides whether any of them really does the same thing.
+  This is much more accurate than keyword matching, and the report shows the judge's reason.
 Nothing is sent to Claude or any paid service.
 
 **Setup (once):**
@@ -46,10 +54,10 @@ Nothing is sent to Claude or any paid service.
 3. Start the miner as usual: `python idea_miner.py`
 
 The miner finds Ollama automatically. You'll see a line like
-`Using Ollama model 'llama3.2:latest' for 80% of ideas`. The other 20% still come from the building blocks, for variety.
+`Using Ollama model 'llama3.2:latest' to invent ideas and judge results`.
 
 **Options:**
-- `--mix 1` lets Ollama make every idea; `--mix 0.5` makes half of them.
+- `--mix 0.5` lets Ollama invent half the ideas and the building blocks the other half.
 - `--ollama qwen2.5` uses a different model you've pulled.
 - `--no-ollama` turns it off.
 
@@ -57,6 +65,17 @@ The miner finds Ollama automatically. You'll see a line like
 `ollama pull llama3.2:1b`, then run `python idea_miner.py --ollama llama3.2:1b`.
 
 If Ollama stops working while mining, the miner just switches back to building-block ideas and keeps going.
+
+## How it decides
+1. **Invent:** Ollama gets a random user group and a real-life situation, brainstorms 3 fixes, and keeps the most unusual one. Ideas with buzzwords ("AI-powered", "platform", "automated") or vague wording are thrown away.
+2. **Search:** the idea is searched on DuckDuckGo, the App Store, GitHub and Hacker News.
+3. **Judge:** Ollama looks at the best results one by one: "Does this product do the same main job?"
+   Dictionary, encyclopedia, shop, video and forum pages never count. A "yes" also needs proof:
+   the result has to mention the idea's main job. "Best 10 apps for X" list articles count as "similar".
+4. If web search fails, the idea is marked NOT CHECKED and tried again later, so you never get a fake "possibly new".
+
+**Check the judge yourself:** double-click `run_judge_test.bat`, then open `judge_log.txt`.
+It runs 12 cases with known answers (last score: 11/12).
 
 ## Tips
 - Add your own building blocks: edit the `AUDIENCES`, `PROBLEMS`, and `METHODS` lists near the top of `idea_miner.py`.

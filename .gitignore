@@ -1,3 +1,13 @@
 idea_miner_data/
 __pycache__/
 *.pyc
+test_data/
+setup_log.txt
+test_log.txt
+judge_log.txt
+web_debug_log.txt
+bing_raw_*.html
+web_debug.py
+run_web_debug.bat
+push_log.txt
+idea_miner_data_old/
